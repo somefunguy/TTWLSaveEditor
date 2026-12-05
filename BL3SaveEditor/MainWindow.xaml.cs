@@ -23,6 +23,7 @@ using System.Windows.Navigation;
 using System.Diagnostics;
 using System.Reflection;
 using Xceed.Wpf.Toolkit;
+using OakSave;
 
 namespace TTWSaveEditor
 {
@@ -332,6 +333,122 @@ namespace TTWSaveEditor
         /// The current save game object; will be null if we loaded a profile instead of a save game
         /// </summary>
         public BL3Save saveGame { get; set; } = null;
+
+        /// <summary>
+        /// Wonderlands' four DLC mirrors store their difficulty clears as mission records. 
+        /// </summary>
+        /// <param name="dlc"></param>
+        /// <param name="difficulty"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
+        private static string GetDlcCompletionMissionPath(int dlc, int difficulty)
+        {
+            string folder;
+
+            switch (dlc)
+            {
+                case 1:
+                    folder = "CompletionMission";
+                    break;
+
+                case 2:
+                    folder = "NonRepeatableMissions";
+                    break;
+
+                case 3:
+                case 4:
+                    folder = "CompletionMissions";
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(dlc));
+            }
+
+            string mission = $"Mission_PLC{dlc}_CompletionV{difficulty}";
+
+            return $"/Game/PatchDLC/Indigo{dlc}/Missions/{folder}/{mission}.{mission}_C";
+        }
+
+        private bool GetDlcDifficultyComplete(int dlc, int difficulty)
+        {
+            if (saveGame?.Character?.MissionPlaythroughsDatas == null ||
+                saveGame.Character.MissionPlaythroughsDatas.Count == 0)
+                return false;
+
+            int playthroughIndex = Math.Max(0, Math.Min(
+                saveGame.Character.LastPlayThroughIndex,
+                saveGame.Character.MissionPlaythroughsDatas.Count - 1));
+            var playthrough = saveGame.Character.MissionPlaythroughsDatas[playthroughIndex];
+            string path = GetDlcCompletionMissionPath(dlc, difficulty);
+            var mission = playthrough.MissionLists.FirstOrDefault(x => x.MissionClassPath == path);
+            return mission != null &&
+                mission.Status == MissionStatusPlayerSaveGameData.MissionState.MSComplete;
+        }
+
+        private void SetDlcDifficultyComplete(int dlc, int difficulty, bool completed)
+        {
+            if (saveGame?.Character == null) return;
+
+            if (saveGame.Character.MissionPlaythroughsDatas.Count == 0)
+                saveGame.Character.MissionPlaythroughsDatas.Add(new MissionPlaythroughSaveGameData());
+
+            int playthroughIndex = Math.Max(0, Math.Min(
+                saveGame.Character.LastPlayThroughIndex,
+                saveGame.Character.MissionPlaythroughsDatas.Count - 1));
+            var playthrough = saveGame.Character.MissionPlaythroughsDatas[playthroughIndex];
+
+            string path = GetDlcCompletionMissionPath(dlc, difficulty);
+            var mission = playthrough.MissionLists.FirstOrDefault(x => x.MissionClassPath == path);
+
+            if (!completed)
+            {
+                if (mission != null) playthrough.MissionLists.Remove(mission);
+                return;
+            }
+
+            if (mission == null)
+            {
+                mission = new MissionStatusPlayerSaveGameData
+                {
+                    MissionClassPath = path,
+                    Status = MissionStatusPlayerSaveGameData.MissionState.MSComplete,
+                    HasBeenViewedInLog = true,
+                };
+                mission.ObjectivesProgresses = new[] { 1 };
+                playthrough.MissionLists.Add(mission);
+            }
+            else
+            {
+                mission.Status = MissionStatusPlayerSaveGameData.MissionState.MSComplete;
+                mission.HasBeenViewedInLog = true;
+                if (mission.ObjectivesProgresses == null ||
+                    mission.ObjectivesProgresses.Length == 0)
+                {
+                    mission.ObjectivesProgresses = new[] { 1 };
+                }
+                else
+                {
+                    mission.ObjectivesProgresses[0] = 1;
+                }
+            }
+        }
+
+        public bool Dlc1Difficulty1 { get => GetDlcDifficultyComplete(1, 1); set => SetDlcDifficultyComplete(1, 1, value); }
+        public bool Dlc1Difficulty2 { get => GetDlcDifficultyComplete(1, 2); set => SetDlcDifficultyComplete(1, 2, value); }
+        public bool Dlc1Difficulty3 { get => GetDlcDifficultyComplete(1, 3); set => SetDlcDifficultyComplete(1, 3, value); }
+        public bool Dlc1Difficulty4 { get => GetDlcDifficultyComplete(1, 4); set => SetDlcDifficultyComplete(1, 4, value); }
+        public bool Dlc2Difficulty1 { get => GetDlcDifficultyComplete(2, 1); set => SetDlcDifficultyComplete(2, 1, value); }
+        public bool Dlc2Difficulty2 { get => GetDlcDifficultyComplete(2, 2); set => SetDlcDifficultyComplete(2, 2, value); }
+        public bool Dlc2Difficulty3 { get => GetDlcDifficultyComplete(2, 3); set => SetDlcDifficultyComplete(2, 3, value); }
+        public bool Dlc2Difficulty4 { get => GetDlcDifficultyComplete(2, 4); set => SetDlcDifficultyComplete(2, 4, value); }
+        public bool Dlc3Difficulty1 { get => GetDlcDifficultyComplete(3, 1); set => SetDlcDifficultyComplete(3, 1, value); }
+        public bool Dlc3Difficulty2 { get => GetDlcDifficultyComplete(3, 2); set => SetDlcDifficultyComplete(3, 2, value); }
+        public bool Dlc3Difficulty3 { get => GetDlcDifficultyComplete(3, 3); set => SetDlcDifficultyComplete(3, 3, value); }
+        public bool Dlc3Difficulty4 { get => GetDlcDifficultyComplete(3, 4); set => SetDlcDifficultyComplete(3, 4, value); }
+        public bool Dlc4Difficulty1 { get => GetDlcDifficultyComplete(4, 1); set => SetDlcDifficultyComplete(4, 1, value); }
+        public bool Dlc4Difficulty2 { get => GetDlcDifficultyComplete(4, 2); set => SetDlcDifficultyComplete(4, 2, value); }
+        public bool Dlc4Difficulty3 { get => GetDlcDifficultyComplete(4, 3); set => SetDlcDifficultyComplete(4, 3, value); }
+        public bool Dlc4Difficulty4 { get => GetDlcDifficultyComplete(4, 4); set => SetDlcDifficultyComplete(4, 4, value); }
 
 
         public MainWindow()

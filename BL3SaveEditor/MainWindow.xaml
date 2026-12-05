@@ -792,6 +792,58 @@
                 </Grid>
             </TabItem>
 
+            <TabItem IsEnabled="{Binding saveGame, TargetNullValue=False}">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Image Width="27" Height="26" Margin="0,0,5,0"
+                               Source="Icons\game\DreamveilOverlook.png" />
+                        <Label HorizontalContentAlignment="Center"
+                               VerticalContentAlignment="Center"
+                               Content="DLC Progress" FontWeight="Medium" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="18">
+                        <TextBlock Margin="0,0,0,12" TextWrapping="Wrap"
+                                   Text="Mark mirror difficulty clears as completed. Changes are written into the character's mission records when you save." />
+                        <GroupBox Header="Coiled Captors — Best Chums" Margin="0,0,0,10" Padding="10">
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox Content="Difficulty 1" Margin="5" IsChecked="{Binding Dlc1Difficulty1}" />
+                                <CheckBox Content="Difficulty 2" Margin="5" IsChecked="{Binding Dlc1Difficulty2}" />
+                                <CheckBox Content="Difficulty 3" Margin="5" IsChecked="{Binding Dlc1Difficulty3}" />
+                                <CheckBox Content="Difficulty 4" Margin="5" IsChecked="{Binding Dlc1Difficulty4}" />
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Glutton’s Gamble — Pesto Chango" Margin="0,0,0,10" Padding="10">
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox Content="Difficulty 1" Margin="5" IsChecked="{Binding Dlc2Difficulty1}" />
+                                <CheckBox Content="Difficulty 2" Margin="5" IsChecked="{Binding Dlc2Difficulty2}" />
+                                <CheckBox Content="Difficulty 3" Margin="5" IsChecked="{Binding Dlc2Difficulty3}" />
+                                <CheckBox Content="Difficulty 4" Margin="5" IsChecked="{Binding Dlc2Difficulty4}" />
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Molten Mirrors — Puns and Crimeishment" Margin="0,0,0,10" Padding="10">
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox Content="Difficulty 1" Margin="5" IsChecked="{Binding Dlc3Difficulty1}" />
+                                <CheckBox Content="Difficulty 2" Margin="5" IsChecked="{Binding Dlc3Difficulty2}" />
+                                <CheckBox Content="Difficulty 3" Margin="5" IsChecked="{Binding Dlc3Difficulty3}" />
+                                <CheckBox Content="Difficulty 4" Margin="5" IsChecked="{Binding Dlc3Difficulty4}" />
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Shattering Spectreglass — Outer Daemons" Margin="0,0,0,10" Padding="10">
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox Content="Difficulty 1" Margin="5" IsChecked="{Binding Dlc4Difficulty1}" />
+                                <CheckBox Content="Difficulty 2" Margin="5" IsChecked="{Binding Dlc4Difficulty2}" />
+                                <CheckBox Content="Difficulty 3" Margin="5" IsChecked="{Binding Dlc4Difficulty3}" />
+                                <CheckBox Content="Difficulty 4" Margin="5" IsChecked="{Binding Dlc4Difficulty4}" />
+                            </StackPanel>
+                        </GroupBox>
+                        <TextBlock Margin="0,5,0,0" TextWrapping="Wrap" FontStyle="Italic"
+                                   Text="Unchecking a difficulty removes its completion record. Back up your save before editing." />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <TabItem IsEnabled="False">
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
